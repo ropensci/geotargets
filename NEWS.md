@@ -1,5 +1,7 @@
 # geotargets (development version)
 
+* Moved `gdalraster` from Imports to Suggests, and updated GDAL version checks to query `terra::gdal(lib = "gdal")` for `terra` operations (#176).
+
 # geotargets 0.3.1 (15 May 2025)
 
 * Throws an error if `preserve_metadata = "gdalraster_sozip"` in function `tar_terra_rast()` and if GDAL is less than 3.7. Skips testing this feature when GDAL < 3.7 also. This fixes a bug picked up by the CRAN team.

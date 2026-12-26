@@ -37,10 +37,10 @@ Imports:
     terra (>= 1.8-10),
     withr (>= 3.0.0),
     zip,
-    lifecycle,
-    gdalraster (>= 2.0.0)
+    lifecycle
 Suggests: 
     crew (>= 0.9.2),
+    gdalraster (>= 2.0.0),
     knitr,
     ncmeta,
     rmarkdown,

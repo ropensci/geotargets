@@ -200,7 +200,10 @@ tar_test("metadata is maintained for COG", {
 
 tar_test("metadata is maintained (gdalraster SOZip)", {
   skip_if_not_installed("gdalraster")
-  skip_if_not(gdal_version() >= numeric_version("3.7"))
+  skip_if_not(
+    gdal_version("terra") >= numeric_version("3.7") &&
+      gdal_version("gdalraster") >= numeric_version("3.7")
+  )
   tar_script({
     library(targets)
     library(geotargets)
@@ -239,5 +242,30 @@ tar_test("metadata is maintained (gdalraster SOZip)", {
       name = "asdf",
       value = "hjkl"
     )
+  )
+})
+
+tar_test("tar_terra_rast() checks terra GDAL version for gdalraster_sozip", {
+  skip_if_not_installed("gdalraster")
+  local_mocked_bindings(
+    gdal = function(warn = NA, drivers = FALSE, ...) {
+      if (drivers) {
+        data.frame(
+          name = "GTiff",
+          raster = TRUE,
+          vector = FALSE,
+          can = "read/write",
+          vsi = TRUE,
+          long.name = "GeoTIFF"
+        )
+      } else {
+        "3.0.0"
+      }
+    },
+    .package = "terra"
+  )
+  expect_error(
+    tar_terra_rast(r, terra::rast(), preserve_metadata = "gdalraster_sozip"),
+    "3.7"
   )
 })
