@@ -15,32 +15,49 @@ check_pkg_installed <- function(pkg, call = rlang::caller_env()) {
   }
 }
 
-gdal_version <- function() {
-  numeric_version(gdalraster::gdal_version()[4])
+gdal_version <- function(
+  pkg = c("terra", "gdalraster"),
+  call = rlang::caller_env()
+) {
+  pkg <- rlang::arg_match(pkg)
+  switch(
+    pkg,
+    terra = numeric_version(terra::gdal(lib = "gdal")),
+    gdalraster = {
+      check_pkg_installed("gdalraster", call = call)
+      numeric_version(gdalraster::gdal_version()[4])
+    }
+  )
 }
 
-gdal_version_lt <- function(version) {
-  gdal_version() < numeric_version(version)
+gdal_version_lt <- function(
+  version,
+  pkg = c("terra", "gdalraster"),
+  call = rlang::caller_env()
+) {
+  gdal_version(pkg = pkg, call = call) < numeric_version(version)
 }
 
 
 check_gdal_sozip <- function(call = rlang::caller_env()) {
-  gdal_cannot_sozip <- gdal_version_lt("3.7.0")
-  if (gdal_cannot_sozip) {
-    cli::cli_abort(
-      message = c(
-        "Must have {.pkg GDAL} version {.val 3.7} or greater",
-        "i" = "To use {.arg preserve_metadata = 'gdalraster_sozip'}",
-        "x" = "We see {.pkg GDAL} version: {.val {gdal_version()}}"
-      ),
-      call = call
-    )
+  for (pkg in c("terra", "gdalraster")) {
+    ver <- gdal_version(pkg = pkg, call = call)
+    if (ver < numeric_version("3.7.0")) {
+      cli::cli_abort(
+        message = c(
+          "Must have {.pkg GDAL} version {.val 3.7} or greater",
+          "i" = "To use {.arg preserve_metadata = 'gdalraster_sozip'}",
+          "x" = "We see {.pkg GDAL} version: {.val {ver}}"
+        ),
+        call = call
+      )
+    }
   }
 }
 
 
 check_gdal_shz <- function(min_version = "3.1", call = rlang::caller_env()) {
-  if (gdal_version() < numeric_version(min_version)) {
+  if (gdal_version("terra") < numeric_version(min_version)) {
     cli::cli_abort(
       message = c(
         "Must have {.pkg GDAL} version {.val {min_version}} or greater",
